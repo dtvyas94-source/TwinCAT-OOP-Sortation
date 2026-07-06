@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="FB_AnalogSensor" Id="{3e9c68f0-a74f-4268-b638-2530571fadc0}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_AnalogSensor IMPLEMENTS I_Sensor
+VAR
+    // Hardware Input Link (16-bit Integer from an analog EtherCAT slice)
+    nRawDistance AT %I* : INT;  
+    
+    // Activation distance threshold (e.g., 15000 means a box is close enough)
+    nThreshold          : INT := 15000; 
+    
+    bInternalState      : BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="M_Update" Id="{8e63482e-92ac-4861-90b7-64b42d35b089}">
+      <Declaration><![CDATA[METHOD M_Update
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// If the laser sees something closer than the threshold, it is triggered
+IF nRawDistance > 0 AND nRawDistance < nThreshold THEN
+    bInternalState := TRUE;
+ELSE
+    bInternalState := FALSE;
+END_IF;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="pIsTriggered" Id="{fc985973-409a-45dc-9d64-996004d3e10e}">
+      <Declaration><![CDATA[PROPERTY pIsTriggered : BOOL]]></Declaration>
+      <Get Name="Get" Id="{69d2420b-6910-4786-9612-9b4e84d239c9}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[pIsTriggered := bInternalState;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

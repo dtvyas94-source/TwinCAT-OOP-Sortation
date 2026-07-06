@@ -1,0 +1,74 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="FB_VisionCamera" Id="{b7447b16-767e-4901-af8e-d607c1adcb8e}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_VisionCamera
+IMPLEMENTS I_Sensor
+VAR
+    // Simulated hardware input from a barcode scanner
+    // STRING(80) allocates exactly 81 bytes of memory (80 chars + null terminator)
+    sRawBarcode AT %I* : STRING(80);  
+    
+    // State Machine Tracker
+    nState             : INT := 0;    
+    
+    // Internal protected memory
+    bInternalState     : BOOL;
+    bIsValidAmazonBox  : BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="M_Update" Id="{ad43bc60-34d8-4d04-abfc-15c3cba31963}">
+      <Declaration><![CDATA[METHOD M_Update
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// The CASE statement checks the value of nState and only executes that specific block
+CASE nState OF
+    
+    0: // STATE 0: Waiting for a barcode
+        bInternalState := FALSE;
+        bIsValidAmazonBox := FALSE;
+        
+        // If the string is not empty, a new barcode just arrived!
+        IF sRawBarcode <> '' THEN
+            nState := 10; // Move to the processing state
+        END_IF;
+        
+    10: // STATE 10: Parse the String
+        // We use the standard LEFT() function to check the first 3 characters
+        // If the barcode starts with 'AMZ', it's an Amazon box.
+        IF LEFT(STR := sRawBarcode, SIZE := 3) = 'AMZ' THEN
+            bIsValidAmazonBox := TRUE;
+            bInternalState := TRUE;  // Trigger the diverter!
+            nState := 20;            // Move to the active state
+        ELSE
+            // Not our box, clear the buffer and wait for the next one
+            sRawBarcode := ''; 
+            nState := 0;
+        END_IF;
+        
+    20: // STATE 20: Wait for the box to pass
+        // In a real application, we might wait for a downstream sensor to clear.
+        // For now, we simulate clearing the camera buffer.
+        IF sRawBarcode = '' THEN
+            nState := 0; // Reset back to idle
+        END_IF;
+
+END_CASE;]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="pIsTriggered" Id="{96daaf3b-ff7e-4ef8-899e-84e61d3e711d}">
+      <Declaration><![CDATA[PROPERTY pIsTriggered : BOOL]]></Declaration>
+      <Get Name="Get" Id="{30bba186-355e-4ca4-a2b1-5d125052a569}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[pIsTriggered := bInternalState;
+]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

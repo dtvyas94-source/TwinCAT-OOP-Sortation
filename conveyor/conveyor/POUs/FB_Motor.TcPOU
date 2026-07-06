@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="FB_Motor" Id="{0522939d-31c7-4a3b-9ef3-9f7e989206fa}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_Motor
+VAR
+    // Hardware Output Link - This will send 24V to a physical motor relay
+    bMotorContactor AT %Q* : BOOL;  
+    
+    // Internal state
+    bIsRunning             : BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="M_RUN" Id="{57b56e10-62e6-4e1a-b4ee-71f98da7caa7}">
+      <Declaration><![CDATA[METHOD M_RUN : BOOL
+VAR_INPUT
+    bRunCommand : BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Route the software command directly to the physical EtherCAT output
+bMotorContactor := bRunCommand;
+bIsRunning := bRunCommand;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

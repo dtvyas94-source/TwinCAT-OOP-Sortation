@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="FB_DigitalSensor" Id="{38353af9-4363-4871-b8aa-f5111f005443}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_DigitalSensor IMPLEMENTS I_Sensor
+VAR
+    // Hardware Input Link
+    bRawInput AT %I* : BOOL;  
+    
+    // Protected internal memory
+    bInternalState   : BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="M_Update" Id="{66312e73-35b2-455c-bd4d-08a30f8ebf44}">
+      <Declaration><![CDATA[METHOD M_Update
+VAR
+	
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Read the physical hardware pin every cycle
+bInternalState := bRawInput;]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="pIsTriggered" Id="{56455c8d-6906-4791-a88b-f97ba4c2c3cc}">
+      <Declaration><![CDATA[PROPERTY pIsTriggered : BOOL]]></Declaration>
+      <Get Name="Get" Id="{93ea0fd1-0cdb-4316-a26a-775ee0048a29}">
+        <Declaration><![CDATA[VAR
+END_VAR
+]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[pIsTriggered := bInternalState;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>

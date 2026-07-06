@@ -1,0 +1,72 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <POU Name="MAIN" Id="{5fc00eed-f6fc-4189-8de2-463d320c976b}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN
+VAR
+    // 1. Instantiate the physical hardware objects
+    fbPhotoEye       : FB_DigitalSensor;
+    fbLaser          : FB_AnalogSensor;
+    fbCamera         : FB_VisionCamera;
+    
+    fbMainConveyor   : FB_Motor; // <--- NEW: The Motor Object
+    
+    // 2. Create the Array of Interfaces (Dependency Injection)
+    a_Sensors        : ARRAY[1..3] OF I_Sensor := [fbPhotoEye, fbLaser, fbCamera];
+    
+    // Tracking Variables
+    i                : INT;
+    nTotalBlocked    : INT;
+    
+    // Alarms & Commands
+    bMultipleJam     : BOOL;
+    bSystemRunCmd    : BOOL := TRUE; // <--- NEW: Master start button (Default True for testing)
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// Reset our counter at the start of every cycle
+nTotalBlocked := 0;
+
+// Loop through all sensors on the conveyor, regardless of hardware type!
+FOR i := 1 TO 3 DO
+    
+    // Safety check: Ensure the interface pointer isn't null before calling it
+    IF a_Sensors[i] <> 0 THEN 
+        
+        // This dynamically calls the specific M_Update for whichever sensor is in this slot.
+        // If i=1, it checks the boolean. If i=2, it evaluates the laser int. If i=3, it runs the state machine!
+        a_Sensors[i].M_Update(); 
+        
+        // Read the standardized property. No matter the hardware, it returns a simple BOOL.
+        IF a_Sensors[i].pIsTriggered THEN
+            nTotalBlocked := nTotalBlocked + 1;
+        END_IF;
+        
+    END_IF;
+    
+END_FOR;
+
+// Example Warehouse Logic: If 2 or more sensors are blocked at once, we might have a massive jam.
+IF nTotalBlocked >= 2 THEN
+    bMultipleJam := TRUE;
+ELSE
+    bMultipleJam := FALSE;
+END_IF;
+
+
+// ==========================================
+// MOTOR CONTROL LOGIC
+// ==========================================
+
+// If the system is turned on AND we do not have a jam, run the belt!
+IF bSystemRunCmd AND NOT bMultipleJam THEN
+    fbMainConveyor.M_Run(bRunCommand := TRUE);
+ELSE
+    // Stop the belt immediately if there is a jam or the system is off
+    fbMainConveyor.M_Run(bRunCommand := FALSE);
+END_IF;
+
+
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

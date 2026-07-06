@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <Itf Name="I_Sensor" Id="{f0ca3c4f-5748-49c4-aa38-4bae35c97aae}">
+    <Declaration><![CDATA[INTERFACE I_Sensor 
+]]></Declaration>
+    <Method Name="M_Update" Id="{944c6218-255b-44f0-a40c-8d75652c345c}">
+      <Declaration><![CDATA[METHOD M_Update
+VAR_INPUT
+END_VAR
+]]></Declaration>
+    </Method>
+    <Property Name="pIsTriggered" Id="{38d5326c-1756-47fa-b6ce-67fc99fd4666}">
+      <Declaration><![CDATA[PROPERTY pIsTriggered : BOOL]]></Declaration>
+      <Get Name="Get" Id="{3b622bbb-e4cf-4ace-924a-cc7c2a0e606a}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+  </Itf>
+</TcPlcObject>
