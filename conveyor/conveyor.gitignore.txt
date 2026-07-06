@@ -1,0 +1,13 @@
+# Ignore compiled Boot folders
+_Boot/
+
+# Ignore local user settings and UI layouts
+*.suo
+*.user
+*.tcscopex
+
+# Ignore compiled binaries and temporary compile files
+*.tpy
+*.tclrs
+*.bak
+~*
